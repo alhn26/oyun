@@ -1,0 +1,22 @@
+[
+  { "id": "human", "name": "İnsan", "bonuses": { "STR": 1, "DEX": 1, "CON": 1, "INT": 1, "WIS": 1, "CHA": 1 }, "trait": "Çok Yönlü: Tüm statlara +1 bonus ve ekstra başlangıç yetenek puanı." },
+  { "id": "high_elf", "name": "Yüksek Elf", "bonuses": { "DEX": 2, "INT": 1 }, "trait": "Keskin Duyu: Algı ve büyü direnci avantajı, karanlıkta görüş." },
+  { "id": "wood_elf", "name": "Orman Elf", "bonuses": { "DEX": 2, "WIS": 1 }, "trait": "Doğa Adımı: Ormanlık alanlarda gizlilik bonusu ve yüksek hareket hızı." },
+  { "id": "dark_elf", "name": "Kara Elf (Drow)", "bonuses": { "DEX": 2, "CHA": 1 }, "trait": "Gölge Sanatı: Karanlıkta üstün görüş ve gölge büyüleri." },
+  { "id": "mountain_dwarf", "name": "Dağ Cücesi", "bonuses": { "CON": 2, "STR": 2 }, "trait": "Zırh Ustası: Zehirlere karşı dayanıklılık ve orta zırh ustalığı." },
+  { "id": "hill_dwarf", "name": "Tepe Cücesi", "bonuses": { "CON": 2, "WIS": 1 }, "trait": "Cüce Metaneti: Her seviyede ekstra maksimum can (HP) kazanır." },
+  { "id": "half_orc", "name": "Yarı-Ork", "bonuses": { "STR": 2, "CON": 1 }, "trait": "Yılmaz Direnç: Canı 0'a indiğinde savaşta bir kez 1 HP ile ayakta kalır." },
+  { "id": "tiefling", "name": "Tiefling", "bonuses": { "CHA": 2, "INT": 1 }, "trait": "Cehennem Mirası: Ateş hasarına karşı direnç ve alev büyüleri." },
+  { "id": "dragonborn", "name": "Dragonborn", "bonuses": { "STR": 2, "CHA": 1 }, "trait": "Ejderha Nefesi: Savaşta alan hasarı veren elemental nefes saldırısı." },
+  { "id": "halfling", "name": "Halfling (Buçukluk)", "bonuses": { "DEX": 2, "CHA": 1 }, "trait": "Şanslı: D20 zarında 1 gelirse zarı tekrar atma hakkı." },
+  { "id": "gnome", "name": "Gnome", "bonuses": { "INT": 2, "CON": 1 }, "trait": "Gnome Kurnazlığı: Büyü kaynaklı zeka ve bilgelik kurtarma zarlarında avantaj." },
+  { "id": "half_elf", "name": "Yarı-Elf", "bonuses": { "CHA": 2, "DEX": 1, "WIS": 1 }, "trait": "Fey Soyu: Büyüyle uyutulamaz, ikna ve diplomaside doğal bonus." },
+  { "id": "aasimar", "name": "Aasimar", "bonuses": { "CHA": 2, "WIS": 1 }, "trait": "Kutsal Dokunuş: Günde bir kez dokunarak can yenileme ve ışık yayma." },
+  { "id": "goliath", "name": "Goliath", "bonuses": { "STR": 2, "CON": 1 }, "trait": "Taş Dayanıklılığı: Aldığı fiziksel hasarı tepki kullanarak azaltabilir." },
+  { "id": "tabaxi", "name": "Tabaxi (Kedi Halkı)", "bonuses": { "DEX": 2, "CHA": 1 }, "trait": "Kedi Çevikliği: Tırmanma hızı, pençe saldırısı ve ani hız patlaması." },
+  { "id": "lizardfolk", "name": "Lizardfolk", "bonuses": { "CON": 2, "WIS": 1 }, "trait": "Doğal Zırh: Zırhsızken bile pulları sayesinde yüksek savunma (AC)." },
+  { "id": "kenku", "name": "Kenku", "bonuses": { "DEX": 2, "WIS": 1 }, "trait": "Taklit Ustası: Duyduğu her sesi ve konuşmayı birebir taklit edebilir." },
+  { "id": "goblin", "name": "Goblin", "bonuses": { "DEX": 2, "CON": 1 }, "trait": "Çevik Kaçış: Saldırı sonrası fırsat saldırısına uğramadan geri çekilme." },
+  { "id": "genasi", "name": "Genasi (Elemental)", "bonuses": { "CON": 2, "INT": 1 }, "trait": "Element Uyumu: Hava, toprak, ateş veya su elementlerinden birine direnç." },
+  { "id": "changeling", "name": "Changeling", "bonuses": { "CHA": 2, "DEX": 1 }, "trait": "Şekil Değiştirici: İstediği zaman görünümünü ve sesini değiştirebilir." }
+]
