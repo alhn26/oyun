@@ -1,0 +1,82 @@
+[
+  {
+    "id": "fighter",
+    "name": "Savaşçı (Fighter)",
+    "baseHp": 12,
+    "primaryStat": "STR",
+    "passiveSkill": "Silah Ustalığı: Yakın dövüş saldırılarında +2 isabet ve zırh dayanıklılığı.",
+    "activeSkill": "İkinci Soluk: Savaş sırasında kendi canını yeniler ve ekstra saldırı yapar."
+  },
+  {
+    "id": "wizard",
+    "name": "Büyücü (Wizard)",
+    "baseHp": 6,
+    "primaryStat": "INT",
+    "passiveSkill": "Büyü Bilgeliği: Büyü hasarı artışı ve antik rünleri otomatik okuma.",
+    "activeSkill": "Ateş Topu / Kalkan: Düşman grubuna yüksek alan hasarı verir veya büyü kalkanı açar."
+  },
+  {
+    "id": "rogue",
+    "name": "Hırsız (Rogue)",
+    "baseHp": 8,
+    "primaryStat": "DEX",
+    "passiveSkill": "Gölge Adımı: Tuzakları fark etme ve gizlilik zarlarında kalıcı bonus.",
+    "activeSkill": "Sinsi Saldırı: Gizliyken veya düşmanın dikkati dağınıkken kritik hasar vurur."
+  },
+  {
+    "id": "cleric",
+    "name": "Rahip (Cleric)",
+    "baseHp": 10,
+    "primaryStat": "WIS",
+    "passiveSkill": "İlahi Lütuf: İyileştirme etkileri +%25 daha güçlüdür, ölümsüzlere dirençlidir.",
+    "activeSkill": "Kutsal Şifa: Ağır yaraları iyileştirir ve karanlık yaratıkları geri püskürtür."
+  },
+  {
+    "id": "ranger",
+    "name": "Korucu (Ranger)",
+    "baseHp": 10,
+    "primaryStat": "DEX",
+    "passiveSkill": "Avcı İçgüdüsü: Vahşi doğada iz sürme ve menzilli silahlarda kritik şansı.",
+    "activeSkill": "Keskin Nişan: Zırh delen tekli ok atışı yapar ve hedefi yavaşlatır."
+  },
+  {
+    "id": "bard",
+    "name": "Ozan (Bard)",
+    "baseHp": 8,
+    "primaryStat": "CHA",
+    "passiveSkill": "Büyüleyici Söz: Tüccarlarda indirim, ikna ve yalan söyleme zarlarında bonus.",
+    "activeSkill": "Ozan İlhamı: Düşmanın moralini bozar ve sonraki zar atışına büyük bonus ekler."
+  },
+  {
+    "id": "barbarian",
+    "name": "Barbar (Barbarian)",
+    "baseHp": 14,
+    "primaryStat": "STR",
+    "passiveSkill": "Kalın Deri: Zırhsızken dayanıklılık (CON) puanı savunmaya eklenir.",
+    "activeSkill": "Öfke (Rage): Aldığı fiziksel hasarı yarıya indirir ve vuruş gücünü katlar."
+  },
+  {
+    "id": "paladin",
+    "name": "Paladin",
+    "baseHp": 12,
+    "primaryStat": "STR",
+    "passiveSkill": "Cesaret Halesi: Korku ve zihin kontrolü büyülerine karşı tam bağışıklık.",
+    "activeSkill": "İlahi Çarpış: Silahını kutsal ışıkla kaplayıp yıkıcı darbe indirir."
+  },
+  {
+    "id": "warlock",
+    "name": "Warlock",
+    "baseHp": 8,
+    "primaryStat": "CHA",
+    "passiveSkill": "Karanlık Anlaşma: Düşman yendiğinde bir miktar can ve büyü enerjisi çalar.",
+    "activeSkill": "Eldritch Patlaması: Zırhı aşan saf karanlık enerji ışını fırlatır."
+  },
+  {
+    "id": "monk",
+    "name": "Keşiş (Monk)",
+    "baseHp": 9,
+    "primaryStat": "DEX",
+    "passiveSkill": "Ki Dengesi: Silahsız saldırıları büyülü sayılır, düşüş hasarını azaltır.",
+    "activeSkill": "Seri Darbe & Sersemletme: Tek turda ardışık yumruklarla düşmanı sersemletir."
+  }
+]
