@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Dungeon Master - D&D Prototip</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181c26;
+      --card-2: #202634;
+      --text: #eef1f6;
+      --muted: #9aa4b8;
+      --accent: #6c63ff;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --border: #2c3447;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .container { max-width: 820px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    h1, h2, h3 { margin: 0 0 10px 0; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .choice { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; text-align: left; color: var(--text); }
+    .choice.active { border-color: var(--accent); background: #26234d; }
+    button { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px 14px; cursor: pointer; font-weight: 600; }
+    button.secondary { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+    button.small { padding: 6px 10px; font-size: 0.85rem; }
+    input, select, textarea { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 6px; }
+    .bar-wrap { background: #0b0d12; border-radius: 999px; height: 12px; overflow: hidden; margin: 6px 0 12px; }
+    .bar-hp { height: 100%; background: var(--danger); transition: width 0.25s; }
+    .bar-exp { height: 100%; background: var(--accent-2); transition: width 0.25s; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tag { display: inline-block; background: var(--card-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-size: 0.8rem; color: var(--muted); margin: 2px; }
+    .story-box { background: #121620; border-left: 4px solid var(--accent); border-radius: 10px; padding: 14px; white-space: pre-line; margin: 10px 0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="row">
+        <div>
+          <h1>🐉 AI Dungeon Master</h1>
+          <div class="muted">Sesli & İnteraktif D&D Rol Yapma Prototipi</div>
+        </div>
+        <span class="tag" id="stepTag">Adım 1 / 4</span>
+      </div>
+    </div>
+
+    <!-- ADIM 1: IRK, SINIF, CİNSİYET, İSİM -->
+    <div class="card" id="step1">
+      <h2>1. Karakter Oluşturma</h2>
+      <div class="grid">
+        <div>
+          <label class="muted">Karakter Adı</label>
+          <input id="charName" type="text" placeholder="Örn: Lyra veya Kael" />
+        </div>
+        <div>
+          <label class="muted">Cinsiyet</label>
+          <select id="charGender">
+            <option value="Kadın">Kadın</option>
+            <option value="Erkek">Erkek</option>
+            <option value="Diğer / Belirsiz">Diğer / Belirsiz</option>
+          </select>
+        </div>
+      </div>
+
+      <h3 style="margin-top:14px;">Irk Seçimi (20 Irk)</h3>
+      <div class="grid" id="raceList"></div>
+
+      <h3 style="margin-top:14px;">Sınıf Seçimi (10 Sınıf)</h3>
+      <div class="grid" id="classList"></div>
+
+      <div class="row" style="margin-top:16px;">
+        <div class="muted" id="selectedSummary">Seçim yapın...</div>
+        <button onclick="goStep2()">Devam Et →</button>
+      </div>
+    </div>
+
+    <!-- ADIM 2: TEMA VE MOD -->
+    <div class="card hidden" id="step2">
+      <h2>2. Hikaye Teması ve Oynanış Modu</h2>
+      <h3>Tema Seç (5 Tema)</h3>
+      <div class="grid" id="themeList"></div>
+
+      <h3 style="margin-top:14px;">Mod Seç</h3>
+      <div class="grid">
+        <button type="button" class="choice active" id="modGame" onclick="setMode('game')">
+          <strong>✍️ Game Mod</strong><br>
+          <span class="muted">Hikayeyi kendi yazdıklarınla şekillendir.</span>
+        </button>
+        <button type="button" class="choice" id="modSandbox" onclick="setMode('sandbox')">
+          <strong>🎯 Sandbox Mod</strong><br>
+          <span class="muted">Her turda hikayeyi ilerletecek 5 şık seç.</span>
+        </button>
+      </div>
+
+      <div class="row" style="margin-top:16px;">
+        <button class="secondary" onclick="showStep(1)">← Geri</button>
+        <button onclick="goStep3()">Stat Dağıtımına Geç →</button>
+      </div>
+    </div>
+
+    <!-- ADIM 3: STAT & YETENEK PUANI -->
+    <div class="card hidden" id="step3">
+      <h2>3. D&D Stat & Yetenek Puanı Dağıtımı</h2>
+      <div class="muted">Dağıtılabilir puan: <strong id="pointsLeft">6</strong> (Irk bonusları otomatik eklenir)</div>
+      <div class="grid" id="statsGrid" style="margin-top:12px;"></div>
+
+      <div class="row" style="margin-top:16px;">
+        <button class="secondary" onclick="showStep(2)">← Geri</button>
+        <button onclick="startGame()">Maceraya Başla ⚔️</button>
+      </div>
+    </div>
+
+    <!-- ADIM 4: OYUN EKRANI -->
+    <div class="hidden" id="step4">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2 id="hudTitle">Kahraman</h2>
+            <div class="muted" id="hudSub"></div>
+          </div>
+          <div class="row">
+            <button class="small secondary" onclick="rollD20()">🎲 D20 Zar At</button>
+            <button class="small secondary" onclick="speakStory()">🔊 Sesli Oku</button>
+            <button class="small secondary" onclick="stopSpeak()">⏹ Durdur</button>
+          </div>
+        </div>
+
+        <div class="muted" style="margin-top:10px;">Can (HP): <span id="hpText"></span></div>
+        <div class="bar-wrap"><div class="bar-hp" id="hpBar" style="width:100%;"></div></div>
+
+        <div class="muted">Deneyim (EXP): <span id="expText"></span></div>
+        <div class="bar-wrap"><div class="bar-exp" id="expBar" style="width:0%;"></div></div>
+
+        <div id="hudStats"></div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h3>Hikaye Akışı</h3>
+          <span class="tag" id="anchorTag">Konu Koruması Aktif</span>
+        </div>
+        <div class="story-box" id="storyBox"></div>
+
+        <div id="sandboxChoices" class="grid hidden"></div>
+
+        <div id="gameInputArea">
+          <textarea id="actionInput" rows="2" placeholder="Ne yapmak istiyorsun? Örn: Kapıyı dikkatle dinle ve hançerimi hazırla..."></textarea>
+          <div class="row" style="margin-top:8px;">
+            <button onclick="submitFreeAction()">Hamleyi Gönder</button>
+            <button class="secondary small" onclick="simulateEvent('loot')">+ Ganimet / Eşya</button>
+            <button class="secondary small" onclick="simulateEvent('break')">! Eşya Hasarı</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>🎒 Çanta & Kuşanılan</h3>
+          <div class="muted" id="equippedBox"></div>
+          <hr style="border-color:var(--border); margin:10px 0;">
+          <div id="bagBox"></div>
+        </div>
+
+        <div class="card">
+          <h3>🌳 Yetenekler (Aktif / Pasif)</h3>
+          <div id="skillsBox"></div>
+          <hr style="border-color:var(--border); margin:10px 0;">
+          <div class="muted" id="continuityBox"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RACES = [
+      { id: "human", name: "İnsan", bonuses: { STR: 1, DEX: 1, CON: 1, INT: 1, WIS: 1, CHA: 1 }, trait: "Çok Yönlü: Tüm statlara +1 bonus." },
+      { id: "high_elf", name: "Yüksek Elf", bonuses: { DEX: 2, INT: 1 }, trait: "Keskin Duyu & Karanlık Görüş." },
+      { id: "wood_elf", name: "Orman Elf", bonuses: { DEX: 2, WIS: 1 }, trait: "Doğa Adımı & Yüksek Hareket." },
+      { id: "dark_elf", name: "Kara Elf", bonuses: { DEX: 2, CHA: 1 }, trait: "Gölge Sanatı & Karanlık Görüş." },
+      { id: "mountain_dwarf", name: "Dağ Cücesi", bonuses: { CON: 2, STR: 2 }, trait: "Zırh Ustası & Zehir Direnci." },
+      { id: "hill_dwarf", name: "Tepe Cücesi", bonuses: { CON: 2, WIS: 1 }, trait: "Cüce Metaneti: Ekstra Can." },
+      { id: "half_orc", name: "Yarı-Ork", bonuses: { STR: 2, CON: 1 }, trait: "Yılmaz Direnç: 1 HP ile ayakta kalma." },
+      { id: "tiefling", name: "Tiefling", bonuses: { CHA: 2, INT: 1 }, trait: "Ateş Direnci & Cehennem Mirası." },
+      { id: "dragonborn", name: "Dragonborn", bonuses: { STR: 2, CHA: 1 }, trait: "Ejderha Nefesi alan saldırısı." },
+      { id: "halfling", name: "Halfling", bonuses: { DEX: 2, CHA: 1 }, trait: "Şanslı: D20'de 1 gelirse tekrar zar." },
+      { id: "gnome", name: "Gnome", bonuses: { INT: 2, CON: 1 }, trait: "Büyü kurtarma zarlarında avantaj." },
+      { id: "half_elf", name: "Yarı-Elf", bonuses: { CHA: 2, DEX: 1, WIS: 1 }, trait: "Fey Soyu & İkna bonusu." },
+      { id: "aasimar", name: "Aasimar", bonuses: { CHA: 2, WIS: 1 }, trait: "Kutsal Dokunuş ile şifa." },
+      { id: "goliath", name: "Goliath", bonuses: { STR: 2, CON: 1 }, trait: "Taş Dayanıklılığı hasar azaltma." },
+      { id: "tabaxi", name: "Tabaxi", bonuses: { DEX: 2, CHA: 1 }, trait: "Kedi Çevikliği & Tırmanma." },
+      { id: "lizardfolk", name: "Lizardfolk", bonuses: { CON: 2, WIS: 1 }, trait: "Doğal Zırh (AC bonusu)." },
+      { id: "kenku", name: "Kenku", bonuses: { DEX: 2, WIS: 1 }, trait: "Ses ve konuşma taklit ustası." },
+      { id: "goblin", name: "Goblin", bonuses: { DEX: 2, CON: 1 }, trait: "Çevik Kaçış manevrası." },
+      { id: "genasi", name: "Genasi", bonuses: { CON: 2, INT: 1 }, trait: "Elemental direnç uyumu." },
+      { id: "changeling", name: "Changeling", bonuses: { CHA: 2, DEX: 1 }, trait: "Görünüm ve ses değiştirme." }
+    ];
+
+    const CLASSES = [
+      { id: "fighter", name: "Savaşçı", baseHp: 12, passive: "Silah Ustalığı (+2 İsabet)", active: "İkinci Soluk (Can Yenileme)" },
+      { id: "wizard", name: "Büyücü", baseHp: 6, passive: "Büyü Bilgeliği (+Hasar)", active: "Ateş Topu (Alan Hasarı)" },
+      { id: "rogue", name: "Hırsız", baseHp: 8, passive: "Gölge Adımı (Gizlilik)", active: "Sinsi Saldırı (Kritik Darbe)" },
+      { id: "cleric", name: "Rahip", baseHp: 10, passive: "İlahi Lütuf (+Şifa Gücü)", active: "Kutsal Şifa (+15 HP)" },
+      { id: "ranger", name: "Korucu", baseHp: 10, passive: "Avcı İçgüdüsü (İz Sürme)", active: "Keskin Nişan (Delici Atış)" },
+      { id: "bard", name: "Ozan", baseHp: 8, passive: "Büyüleyici Söz (İkna)", active: "Ozan İlhamı (+D20 Bonus)" },
+      { id: "barbarian", name: "Barbar", baseHp: 14, passive: "Kalın Deri (+Savunma)", active: "Öfke (Hasar Azaltma & Güç)" },
+      { id: "paladin", name: "Paladin", baseHp: 12, passive: "Cesaret Halesi (Korku Direnci)", active: "İlahi Çarpış (Kutsal Vuruş)" },
+      { id: "warlock", name: "Warlock", baseHp: 8, passive: "Karanlık Anlaşma (Can Çalma)", active: "Eldritch Patlaması (Karanlık Işın)" },
+      { id: "monk", name: "Keşiş", baseHp: 9, passive: "Ki Dengesi (Çevik Dövüş)", active: "Seri Darbe & Sersemletme" }
+    ];
+
+    const THEMES = [
+      { id: "fantezi", name: "⚔️ Fantezi", anchor: "Krallığı koruyan kadim mührü bulmak" },
+      { id: "dark_fantezi", name: "🌑 Dark Fantezi", anchor: "Lanetli vadiden sağ çıkıp gölge efendisini durdurmak" },
+      { id: "gizem", name: "🔍 Gizem Çözme", anchor: "Kayıp elçinin ardındaki komployu çözmek" },
+      { id: "kesif", name: "🧭 Keşif", anchor: "Haritasız batık tapınağın yolunu açmak" },
+      { id: "ask", name: "❤️ Aşk", anchor: "İki farklı dünyadan gelen bağın önündeki engeli aşmak" }
+    ];
+
+    const STAT_KEYS = ["STR", "DEX", "CON", "INT", "WIS", "CHA"];
+
+    const state = {
+      race: RACES[0],
+      cls: CLASSES[0],
+      gender: "Kadın",
+      name: "Kael",
+      theme: THEMES[0],
+      mode: "game",
+      pointsLeft: 6,
+      baseStats: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+      hp: 20,
+      maxHp: 20,
+      exp: 0,
+      maxExp: 100,
+      level: 1,
+      activeCooldown: 0,
+      equipped: { weapon: { name: "Demir Kılıç", durability: 100 }, armor: { name: "Deri Zırh", durability: 100 } },
+      bag: ["Şifa İksiri", "Meşale", "25 Altın"],
+      historyLog: [],
+      currentStory: ""
+    };
+
+    function renderStep1() {
+      const rEl = document.getElementById("raceList");
+      rEl.innerHTML = "";
+      RACES.forEach(r => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice" + (state.race.id === r.id ? " active" : "");
+        b.innerHTML = `<strong>${r.name}</strong><br><span class="muted">${r.trait}</span>`;
+        b.onclick = () => { state.race = r; renderStep1(); };
+        rEl.appendChild(b);
+      });
+
+      const cEl = document.getElementById("classList");
+      cEl.innerHTML = "";
+      CLASSES.forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice" + (state.cls.id === c.id ? " active" : "");
+        b.innerHTML = `<strong>${c.name}</strong><br><span class="muted">Can: ${c.baseHp} | ${c.active}</span>`;
+        b.onclick = () => { state.cls = c; renderStep1(); };
+        cEl.appendChild(b);
+      });
+
+      document.getElementById("selectedSummary").textContent =
+        `Seçili: ${state.race.name} • ${state.cls.name}`;
+    }
+
+    function renderStep2() {
+      const tEl = document.getElementById("themeList");
+      tEl.innerHTML = "";
+      THEMES.forEach(t => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice" + (state.theme.id === t.id ? " active" : "");
+        b.innerHTML = `<strong>${t.name}</strong><br><span class="muted">Ana Odak: ${t.anchor}</span>`;
+        b.onclick = () => { state.theme = t; renderStep2(); };
+        tEl.appendChild(b);
+      });
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      document.getElementById("modGame").classList.toggle("active", m === "game");
+      document.getElementById("modSandbox").classList.toggle("active", m === "sandbox");
+    }
+
+    function getTotalStats() {
+      const out = {};
+      STAT_KEYS.forEach(k => {
+        out[k] = state.baseStats[k] + (state.race.bonuses[k] || 0);
+      });
+      return out;
+    }
+
+    function renderStep3() {
+      document.getElementById("pointsLeft").textContent = state.pointsLeft;
+      const totals = getTotalStats();
+      const grid = document.getElementById("statsGrid");
+      grid.innerHTML = "";
+      STAT_KEYS.forEach(k => {
+        const div = document.createElement("div");
+        div.className = "choice";
+        div.innerHTML = `
+          <div class="row"><strong>${k}</strong><span>Toplam: <strong>${totals[k]}</strong></span></div>
+          <div class="muted">Taban: ${state.baseStats[k]} (+${state.race.bonuses[k] || 0} ırk)</div>
+          <div class="row" style="margin-top:8px;">
+            <button type="button" class="small secondary" onclick="adjStat('${k}', -1)">-</button>
+            <button type="button" class="small" onclick="adjStat('${k}', 1)">+</button>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function adjStat(k, delta) {
+      if (delta > 0 && state.pointsLeft <= 0) return;
+      if (delta < 0 && state.baseStats[k] <= 8) return;
+      state.baseStats[k] += delta;
+      state.pointsLeft -= delta;
+      renderStep3();
+    }
+
+    function showStep(n) {
+      [1, 2, 3, 4].forEach(i => {
+        document.getElementById("step" + i).classList.toggle("hidden", i !== n);
+      });
+      document.getElementById("stepTag").textContent = n <= 3 ? `Adım ${n} / 4` : "Oyun Aktif";
+    }
+
+    function goStep2() {
+      state.name = document.getElementById("charName").value.trim() || "İsimsiz Gezgin";
+      state.gender = document.getElementById("charGender").value;
+      renderStep2();
+      showStep(2);
+    }
+
+    function goStep3() {
+      renderStep3();
+      showStep(3);
+    }
+
+    function startGame() {
+      const totals = getTotalStats();
+      const conMod = Math.floor((totals.CON - 10) / 2);
+      state.maxHp = Math.max(10, state.cls.baseHp + conMod + 10);
+      state.hp = state.maxHp;
+
+      const intro = `${state.name} (${state.gender}, ${state.race.name} ${state.cls.name}), ${state.theme.name} dünyasında yola çıkıyor.\nAna hedef: ${state.theme.anchor}. Önünüzde kadim bir geçit ve ilk izler beliriyor.`;
+      state.currentStory = intro;
+      state.historyLog.push(`Başlangıç: ${state.theme.name} temasında "${state.theme.anchor}" görevi başladı.`);
+
+      showStep(4);
+      refreshHUD();
+      setStory(intro);
+    }
+
+    function setStory(text) {
+      state.currentStory = text;
+      document.getElementById("storyBox").textContent = text;
+
+      const sb = document.getElementById("sandboxChoices");
+      const gi = document.getElementById("gameInputArea");
+      if (state.mode === "sandbox") {
+        sb.classList.remove("hidden");
+        gi.classList.add("hidden");
+        const opts = [
+          "1. İlerideki izleri dikkatle takip et",
+          "2. Çevredeki yapıyı ve olası tuzakları incele",
+          "3. Yakındaki karakterle konuşup bilgi al",
+          "4. Gizlenerek gölgelerden ilerle",
+          "5. Ana hedefe giden en hızlı rotayı zorla"
+        ];
+        sb.innerHTML = "";
+        opts.forEach(o => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice";
+          btn.textContent = o;
+          btn.onclick = () => advanceStory(o);
+          sb.appendChild(btn);
+        });
+      } else {
+        sb.classList.add("hidden");
+        gi.classList.remove("hidden");
+      }
+    }
+
+    function submitFreeAction() {
+      const inp = document.getElementById("actionInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = "";
+      advanceStory(val);
+    }
+
+    function advanceStory(actionText) {
+      const roll = Math.floor(Math.random() * 20) + 1;
+      const gainExp = 25;
+      state.exp += gainExp;
+      if (state.exp >= state.maxExp) {
+        state.level += 1;
+        state.exp -= state.maxExp;
+        state.maxHp += 5;
+        state.hp = state.maxHp;
+      }
+
+      if (state.equipped.weapon) {
+        state.equipped.weapon.durability = Math.max(0, state.equipped.weapon.durability - 8);
+        if (state.equipped.weapon.durability === 0) {
+          state.historyLog.push(`${state.equipped.weapon.name} kırıldı!`);
+          state.equipped.weapon = null;
+        }
+      }
+
+      if (roll <= 4) {
+        state.hp = Math.max(0, state.hp - 4);
+      }
+
+      state.historyLog.push(`Hamle (${actionText}) -> d20: ${roll}, +${gainExp} EXP.`);
+      const nextText = `🎲 Zar (d20): ${roll}\n"${actionText}" hamlenin ardından hikaye "${state.theme.anchor}" hedefine bağlı olarak ilerledi. Önceki adımların dünyadaki yankısı hissediliyor ve yeni bir ipucu ortaya çıkıyor.`;
+      refreshHUD();
+      setStory(nextText);
+    }
+
+    function simulateEvent(type) {
+      if (type === "loot") {
+        const items = ["Gümüş Anahtar", "Kadim Parşömen", "Güç İksiri", "15 Altın"];
+        const pick = items[Math.floor(Math.random() * items.length)];
+        state.bag.push(pick);
+        state.historyLog.push(`Çantaya eklendi: ${pick}`);
+      } else if (type === "break") {
+        if (state.equipped.armor) {
+          state.equipped.armor.durability = Math.max(0, state.equipped.armor.durability - 35);
+          state.historyLog.push(`Zırh hasar aldı (Dayanıklılık: %${state.equipped.armor.durability})`);
+          if (state.equipped.armor.durability === 0) {
+            state.equipped.armor = null;
+            state.historyLog.push("Zırh tamamen kırıldı!");
+          }
+        }
+      }
+      refres
